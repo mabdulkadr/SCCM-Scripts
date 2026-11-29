@@ -1,4 +1,7 @@
 ﻿<#
+.TITLE
+    Repair-SCCMClient - Repair the local SCCM client with ccmrepair.exe
+
 .SYNOPSIS
     Repairs the SCCM client agent using the built-in CCMRepair tool.
 
@@ -8,15 +11,35 @@
 
     It logs the action, checks if the repair tool exists, and ensures elevated execution.
 
+.TAGS
+    SCCM, Client Repair, Remediation
+
+.PLATFORM
+    Windows
+
+.PERMISSIONS
+    Administrator rights to launch ccmrepair.exe and write C:\SCCMClientRepair.log
+
+.AUTHOR
+    Mohammad Abdelkader Omar
+
+.VERSION
+    1.0
+
+.CHANGELOG
+    1.0
+
+.LASTUPDATE
+    2025-07-01
+
 .EXAMPLE
     .\Repair-SCCMClient.ps1
 
 .NOTES
-    Author  : Mohammad Abdulkader Omar
     Website : momar.tech
-    Date    : 2025-07-01
-    Version : 1.0
 #>
+
+#Requires -Version 5.1
 
 # Ensure script runs with elevated permissions
 if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) {

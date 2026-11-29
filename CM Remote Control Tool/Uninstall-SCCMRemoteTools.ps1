@@ -1,4 +1,7 @@
 ﻿<#
+.TITLE
+    Uninstall-SCCMRemoteTools - Remove the SCCM Remote Tools client
+
 .SYNOPSIS
     Uninstalls the Configuration Manager Remote Tools client standalone installation.
 
@@ -10,17 +13,29 @@
 
     The script automatically handles both 32-bit and 64-bit operating systems by targeting the appropriate registry paths.
 
-.NOTES
-    Author  : Mohammad Abdulkader Omar
-    Website : momar.tech
-    Date    : 2024-11-04
+.TAGS
+    SCCM, Remote Tools, Uninstall
+
+.PLATFORM
+    Windows
+
+.PERMISSIONS
+    Administrator rights to remove Program Files, HKLM registry keys, and the Start Menu shortcut
+
+.AUTHOR
+    Mohammad Abdelkader Omar
 
 .EXAMPLE
     .\Uninstall-SCCMRemoteTools.ps1
 
     This command runs the script to completely uninstall the SCCM Remote Tools client from the system.
 
+.NOTES
+    Website : momar.tech
+    Date    : 2024-11-04
 #>
+
+#Requires -Version 5.1
 
 # Define the installation directory for SCCM Remote Tools
 $Installdir = "$env:ProgramFiles\CMremoteControl"

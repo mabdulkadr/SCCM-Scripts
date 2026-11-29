@@ -1,4 +1,7 @@
 ﻿<#
+.TITLE
+    Install-SCCMRemoteTools - Install and configure SCCM Remote Tools
+
 .SYNOPSIS
     Installs and configures SCCM Remote Tools by copying necessary files, creating required directories, and setting registry entries.
 
@@ -9,11 +12,17 @@
     - Configuring registry entries to connect SCCM Remote Tools to the specified SCCM Primary Site Server.
     - Creating a shortcut to the CMRcViewer.exe tool in the Start Menu for user convenience.
 
-.HINT
-    Ensure that the required files (RdpCoreSccm.dll, CmRcViewer.exe, and CmRcViewerRes.dll) are available in the same directory as the script.
+.TAGS
+    SCCM, Remote Tools, Installation
 
-.RUN AS
-    Administrator
+.PLATFORM
+    Windows
+
+.PERMISSIONS
+    Administrator rights to write to Program Files, HKLM registry, and the Start Menu
+
+.AUTHOR
+    Mohammad Abdelkader Omar
 
 .EXAMPLE
     .\Install-SCCMRemoteTools.ps1
@@ -21,10 +30,13 @@
     This command runs the script to install and configure SCCM Remote Tools using the provided configuration.
 
 .NOTES
-    Author  : Mohammad Abdulkader Omar
+    Run as: Administrator.
+    Hint: Ensure that the required files (RdpCoreSccm.dll, CmRcViewer.exe, and CmRcViewerRes.dll) are available in the same directory as the script.
     Website : momar.tech
     Date    : 2024-11-04
 #>
+
+#Requires -Version 5.1
 
 # Define the Primary Site Server Name for SCCM
 $SCCMSiteServer = "SCCM.abc.local"  # Replace with your SCCM site server name

@@ -1,4 +1,7 @@
 <#
+.TITLE
+    Fix-SCCMClientCert - Reset the SCCM client MachineKeys store
+
 .SYNOPSIS
     Safely removes all contents of the MachineKeys folder used by Windows cryptographic services to fix SCCM client certificate issues.
 
@@ -11,11 +14,28 @@
     - Restarts SCCM Client service (ccmexec).
     - Waits and instructs for certificate regeneration.
 
+.TAGS
+    SCCM, Certificates, Remediation
+
+.PLATFORM
+    Windows
+
+.PERMISSIONS
+    Administrator rights to take ownership of and delete MachineKeys files and restart ccmexec
+
+.AUTHOR
+    Mohammad Abdelkader Omar
+
+.EXAMPLE
+    .\Fix-SCCMClientCert.ps1
+    Backs up and clears the MachineKeys store, then restarts the SCCM client service.
+
 .NOTES
-    Author  : Mohammad Abdulkader Omar
     Website : momar.tech
     Date    : 2025-04-08
 #>
+
+#Requires -Version 5.1
 
 # === Configuration ===
 $machineKeysPath = "C:\ProgramData\Microsoft\Crypto\RSA\MachineKeys"

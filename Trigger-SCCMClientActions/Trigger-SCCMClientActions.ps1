@@ -1,4 +1,7 @@
 <#
+.TITLE
+    Trigger-SCCMClientActions - Run SCCM client cycles and Windows Update reporting
+
 .SYNOPSIS
     Automates key SCCM client actions and Windows Update compliance reporting.
 
@@ -20,11 +23,28 @@
 
     All actions are logged to a file located at C:\Windows\Temp with color-coded console output for visibility.
 
+.TAGS
+    SCCM, Client Actions, Windows Update, Remediation
+
+.PLATFORM
+    Windows
+
+.PERMISSIONS
+    Administrator rights to change execution policy, trigger SCCM client actions, and write to C:\Windows\Temp
+
+.AUTHOR
+    Mohammad Abdelkader Omar
+
+.EXAMPLE
+    .\Trigger-SCCMClientActions.ps1
+    Triggers the SCCM client cycles and Windows Update actions listed in the description.
+
 .NOTES
-    Author  : Mohammad Abdulkader Omar
     Website : momar.tech
     Date    : 2025-07-01
 #>
+
+#Requires -Version 5.1
 
 # Check and set execution policy if necessary
 $currentPolicy = Get-ExecutionPolicy
