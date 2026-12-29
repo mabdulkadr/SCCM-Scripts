@@ -13,6 +13,8 @@
     - Deletes files.
     - Restarts SCCM Client service (ccmexec).
     - Waits and instructs for certificate regeneration.
+    - Supports -WhatIf / -Confirm (SupportsShouldProcess): the deletion step and the
+      service restart only run when ShouldProcess approves them.
 
 .TAGS
     SCCM, Certificates, Remediation
@@ -30,12 +32,19 @@
     .\Fix-SCCMClientCert.ps1
     Backs up and clears the MachineKeys store, then restarts the SCCM client service.
 
+.EXAMPLE
+    .\Fix-SCCMClientCert.ps1 -WhatIf
+    Backs up the MachineKeys store and shows what would be deleted, without deleting anything.
+
 .NOTES
     Website : momar.tech
     Date    : 2025-04-08
 #>
 
 #Requires -Version 5.1
+
+[CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+param()
 
 # === Configuration ===
 $machineKeysPath = "C:\ProgramData\Microsoft\Crypto\RSA\MachineKeys"
@@ -72,31 +81,35 @@ try {
     exit 1
 }
 
-# === Take Ownership and Delete Files ===
-Write-Host "`nTaking ownership and deleting files..." -ForegroundColor Cyan
-$files = Get-ChildItem -Path $machineKeysPath -Force
+# === Take Ownership and Delete Files (guarded by ShouldProcess) ===
+if ($PSCmdlet.ShouldProcess($machineKeysPath, "Take ownership of and delete all MachineKeys files (backup saved at $backupPath)")) {
+    Write-Host "`nTaking ownership and deleting files..." -ForegroundColor Cyan
+    $files = Get-ChildItem -Path $machineKeysPath -Force
 
-foreach ($file in $files) {
-    try {
-        takeown /F $file.FullName /A /R /D Y | Out-Null
-        icacls $file.FullName /grant "Administrators:F" /T /C | Out-Null
-        Remove-Item $file.FullName -Force -ErrorAction Stop
-        Write-Host "Deleted: $($file.Name)" -ForegroundColor Green
-    } catch {
-        Write-Host "Failed to delete: $($file.Name) - $_" -ForegroundColor Red
+    foreach ($file in $files) {
+        try {
+            takeown /F $file.FullName /A /R /D Y | Out-Null
+            icacls $file.FullName /grant "Administrators:F" /T /C | Out-Null
+            Remove-Item $file.FullName -Force -ErrorAction Stop
+            Write-Host "Deleted: $($file.Name)" -ForegroundColor Green
+        } catch {
+            Write-Host "Failed to delete: $($file.Name) - $_" -ForegroundColor Red
+        }
     }
-}
 
-# === Restart SCCM Client Service ===
-Write-Host "`nRestarting SCCM Client service ($ccmService)..." -ForegroundColor Yellow
-try {
-    Restart-Service -Name $ccmService -Force -ErrorAction Stop
-    Write-Host "ccmexec restarted successfully." -ForegroundColor Green
-} catch {
-    Write-Host "Failed to restart ccmexec service: $_" -ForegroundColor Red
-}
+    # === Restart SCCM Client Service ===
+    Write-Host "`nRestarting SCCM Client service ($ccmService)..." -ForegroundColor Yellow
+    try {
+        Restart-Service -Name $ccmService -Force -ErrorAction Stop
+        Write-Host "ccmexec restarted successfully." -ForegroundColor Green
+    } catch {
+        Write-Host "Failed to restart ccmexec service: $_" -ForegroundColor Red
+    }
 
-# === Final Instructions ===
-Write-Host "`nPlease wait 5–10 minutes for SCCM client to regenerate its self-signed certificate." -ForegroundColor Cyan
+    # === Final Instructions ===
+    Write-Host "`nPlease wait 5–10 minutes for SCCM client to regenerate its self-signed certificate." -ForegroundColor Cyan
+} else {
+    Write-Host "`nDeletion skipped (WhatIf or not confirmed). No files were deleted and the SCCM client service was not restarted." -ForegroundColor Yellow
+}
 Write-Host "`nBackup of MachineKeys is saved at: $backupPath" -ForegroundColor Yellow
 Write-Host "Script completed successfully!" -ForegroundColor Green
